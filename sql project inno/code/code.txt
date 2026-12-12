@@ -1,0 +1,122 @@
+create database bike_store;
+USE bike_store;
+
+-- Stores ---
+CREATE TABLE stores (
+    store_id INT PRIMARY KEY,
+    store_name VARCHAR(255) NOT NULL,
+    phone VARCHAR(25),
+    email VARCHAR(255),
+    street VARCHAR(255),
+    city VARCHAR(100),
+    state VARCHAR(50),
+    zip_code VARCHAR(15)
+);
+SELECT * FROM stores;
+
+CREATE TABLE staffs (
+    staff_id INT PRIMARY KEY,
+    first_name VARCHAR(100),
+    last_name VARCHAR(100),
+    email VARCHAR(255),
+    phone VARCHAR(25),
+    active TINYINT,
+    store_id INT,
+    manager_id INT,
+
+    FOREIGN KEY (store_id) REFERENCES stores(store_id),
+    FOREIGN KEY (manager_id) REFERENCES staffs(staff_id)
+);
+SELECT * FROM staffs;
+
+--  Brands---
+CREATE TABLE brands (
+    brand_id INT NOT NULL PRIMARY KEY,
+    brand_name VARCHAR(255) NOT NULL
+);
+SELECT * FROM brands;
+
+-- Categories--
+CREATE TABLE categories (
+    category_id INT NOT NULL primary key,
+    category_name VARCHAR(100) NOT NULL
+);
+-- Customers --
+CREATE TABLE customers (
+    customer_id INT NOT NULL PRIMARY KEY,
+    first_name VARCHAR(100) NOT NULL,
+    last_name VARCHAR(100) NOT NULL,
+    phone VARCHAR(25),
+    email VARCHAR(255),
+    street VARCHAR(255),
+    city VARCHAR(100),
+    state VARCHAR(50),
+    zip_code VARCHAR(15)
+);
+-- Products---
+CREATE TABLE products (
+    product_id INT NOT NULL,
+    product_name VARCHAR(255) NOT NULL,
+    brand_id INT NOT NULL,
+    category_id INT NOT NULL,
+    model_year SMALLINT NOT NULL,
+    list_price DECIMAL(10,2) NOT NULL,
+    CONSTRAINT pk_products PRIMARY KEY (product_id),
+    INDEX idx_products_brand_id (brand_id),
+    INDEX idx_products_category_id (category_id),
+    CONSTRAINT fk_products_brand
+        FOREIGN KEY (brand_id) REFERENCES brands (brand_id),
+    CONSTRAINT fk_products_category
+        FOREIGN KEY (category_id) REFERENCES categories (category_id)
+);
+select * from products;
+
+-- 7. Orders
+CREATE TABLE orders (
+    order_id INT NOT NULL,
+    customer_id INT NOT NULL,
+    order_status TINYINT NOT NULL,
+    order_date DATE NOT NULL,
+    required_date DATE NOT NULL,
+    shipped_date DATE NULL,
+    store_id INT NOT NULL,
+    staff_id INT NOT NULL,
+    CONSTRAINT pk_orders PRIMARY KEY (order_id),
+    INDEX idx_orders_customer_id (customer_id),
+    INDEX idx_orders_store_id (store_id),
+    INDEX idx_orders_staff_id (staff_id),
+    CONSTRAINT fk_orders_customer
+        FOREIGN KEY (customer_id) REFERENCES customers (customer_id),
+    CONSTRAINT fk_orders_store
+        FOREIGN KEY (store_id) REFERENCES stores (store_id),
+    CONSTRAINT fk_orders_staff
+        FOREIGN KEY (staff_id) REFERENCES staffs (staff_id)
+);
+
+-- order_items--
+CREATE TABLE order_items (
+    order_id INT NOT NULL,
+    item_id INT NOT NULL,
+    product_id INT NOT NULL,
+    quantity INT NOT NULL,
+    list_price DECIMAL(10,2) NOT NULL,
+    discount DECIMAL(4,2) NOT NULL DEFAULT 0.00,
+    CONSTRAINT pk_order_items PRIMARY KEY (order_id, item_id),
+    INDEX idx_order_items_product_id (product_id),
+    CONSTRAINT fk_order_items_order
+        FOREIGN KEY (order_id) REFERENCES orders (order_id),
+    CONSTRAINT fk_order_items_product
+        FOREIGN KEY (product_id) REFERENCES products (product_id)
+);
+-- stocks --
+CREATE TABLE stocks (
+    store_id INT NOT NULL,
+    product_id INT NOT NULL,
+    quantity INT NOT NULL,
+    CONSTRAINT pk_stocks PRIMARY KEY (store_id, product_id),
+    CONSTRAINT fk_stocks_store
+        FOREIGN KEY (store_id) REFERENCES stores (store_id),
+    CONSTRAINT fk_stocks_product
+        FOREIGN KEY (product_id) REFERENCES products (product_id)
+);
+SELECT * FROM stocks;
